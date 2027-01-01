@@ -26,19 +26,20 @@ function tabs(){const L=D[cur],dl=l=>log.some(e=>e.l===l.id&&due(e));
  $('#les').innerHTML=D.map((l,i)=>l.s===L.s?`<option value="${i}"${i===cur?' selected':''}>${l.s}.${l.t} ${l.title}${doneL(l)?' ✓':''}${dl(l)?' •':''}</option>`:'').join('');
  $('#prev').disabled=cur===0;$('#next').disabled=cur===D.length-1;
  const p=$('.path');if(p){p.children[0]?.firstChild.classList.toggle('done',!!tried[L.id]);p.querySelector('[href="#train"]').classList.toggle('done',doneL(L))}}
-function show(i){stops.forEach(f=>f());stops=[];cur=i;const L=D[i],T=(window.TRY||{})[L.id];store.set('lesson',L.id);if(location.hash!=='#'+L.id)history.replaceState(null,'','#'+L.id);document.title=`${L.s}.${L.t} ${L.title} · القدرات التفاعلي`;
+function show(i){stops.forEach(f=>f());stops=[];cur=i;const L=D[i],T=(window.TRY||{})[L.id],X=(window.MORE||{})[L.id];store.set('lesson',L.id);if(location.hash!=='#'+L.id)history.replaceState(null,'','#'+L.id);document.title=`${L.s}.${L.t} ${L.title} · القدرات التفاعلي`;
  const go=(h,t)=>`<li><a href="${h}">${t}</a></li>`;
- $('main').innerHTML=`<ul class="path">${T?go('#try','1. جرّب'):''}${go('#read',(T?'2':'1')+'. افهم')}${go('#train',(T?'3':'2')+'. تدرّب')}</ul>
+ $('main').innerHTML=`<ul class="path">${T?go('#try','1. جرّب'):''}${go('#read',(T?'2':'1')+'. افهم')}${go('#train',(T?'3':'2')+'. تدرّب')}${X?go('#more',(T?'4':'3')+'. توسّع'):''}</ul>
  ${T?'<section class="box" id="try"></section>':''}${T&&T.g?'<section class="box" id="gq"></section>':''}
  <p class="hint">للتكبير: إصبعان، أو ضغطتان على الصفحة، أو زر +.</p>
  <div class="stage" id="read"><div class="z"><img src="p/${L.id}-e.webp" alt="صفحة الشرح: ${L.title}"></div></div>
- <div class="score"><span class="t"></span><span><button class="b q lg">سجل أخطائي</button><button class="b q rst">من جديد</button></span></div><div id="lgp"></div>
- <div class="stage" id="train"><div class="z"><img loading="lazy" src="p/${L.id}-t.webp" alt="صفحة التدريب: ${L.title}"></div></div>
- <div class="row" style="justify-content:center">${i<D.length-1?'<button class="b main nx">الدرس التالي: '+D[i+1].name+'</button>':''}</div>`;
+ <div class="trw"><div class="score"><span class="t"></span><span><button class="b q lg">سجل أخطائي</button><button class="b q rst">من جديد</button></span></div><div id="lgp"></div>
+ <div class="stage" id="train"><div class="z"><img loading="lazy" src="p/${L.id}-t.webp" alt="صفحة التدريب: ${L.title}"></div></div></div>
+ ${X?'<section class="box" id="more"></section>':''}
+ <div class="row" style="justify-content:center">${window.SRCS?'<button class="b q sr">مصادر النصوص</button>':''}${i<D.length-1?'<button class="b main nx">الدرس التالي: '+D[i+1].name+'</button>':''}</div>`;
  $('main').querySelectorAll('.path a').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.getAttribute('href')).scrollIntoView()});
  if(T){window.__try=mountTry(T.try,$('#try'),0,()=>{tried[L.id]=1;store.set('tried',tried);tabs()});
   if(T.g){$('#gq').innerHTML='<h2>سؤالان وأنت تقرأ صفحة الشرح</h2>'+T.g.map((g,k)=>`<div class="gq"><b>${k+1}.</b> ${g.q}<div class="row"><button class="b">أظهر الجواب</button></div><div class="a" hidden>${g.a}</div></div>`).join('');$('#gq').querySelectorAll('.gq').forEach(d=>$('.b',d).onclick=e=>{const a=$('.a',d);a.hidden=!a.hidden;e.target.textContent=a.hidden?'أظهر الجواب':'أخف الجواب'})}}
- surface($('#read'));answers(L,surface($('#train')));const nx=$('.nx');if(nx)nx.onclick=()=>{show(cur+1);scrollTo(0,0)};M($('main'));tabs()}
+ surface($('#read'));answers(L,surface($('#train')));if(X)mountMore(X,$('#more'),store,L.id,M);const sr=$('.sr');if(sr)sr.onclick=()=>{let p=$('#srcs');if(p){p.remove();return}p=document.createElement('section');p.className='box';p.id='srcs';p.innerHTML='<h2>مصادر النصوص والأبيات</h2><p>الجمل والأبيات والنصوص في التدريب الموسع من كلام أصحابها، والأسئلة والشروح من تأليفنا. نقلنا النصوص من نسخها في ويكي مصدر العربية.</p><ul>'+SRCS.map(([a,b,f])=>`<li><b>${a}</b>، ${b}${f.length?': '+f.map(x=>'«'+x+'»').join('، '):''}</li>`).join('')+'</ul>';$('main').append(p);p.scrollIntoView()};const nx=$('.nx');if(nx)nx.onclick=()=>{show(cur+1);scrollTo(0,0)};M($('main'));tabs()}
 function answers(L,st){const id=L.id,z=$('#train .z'),mine=picked[id]||(picked[id]={}),Q=[1,2,3,4,5,6],S=L.q;
  const save=()=>{store.set('picked',picked);store.set('log',log);store.set('time',TM)},done=q=>doneQ(L,q),first=q=>!!mine[q]&&mine[q].t[0]===S[q].a,small=()=>$('#train').clientWidth<760;
  const el=(cls,style,html,tag='div',p=z)=>{const e=document.createElement(tag);e.className=cls;if(style)e.style.cssText=style;if(html!=null)e.innerHTML=html;p.append(e);return e};
